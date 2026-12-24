@@ -20,7 +20,7 @@ dialog{box-sizing:border-box;width:min(48vw,204px);padding:6px 0;border:1px soli
 #q{text-align:center;font-weight:200}
 #q[open]{display:flex;flex-direction:column;justify-content:center;height:144px}
 #q p{font-size:19px;margin:6px 0 30px}
-#q button{width:auto;height:auto;margin:0 7.8px 4px;padding:3px 8px;border:1px solid #000;border-radius:0;font:200 14px -apple-system,sans-serif;background:#fff;color:#000}
+#q button{width:52px;height:auto;margin:0 7.8px 4px;padding:3px 0;border:1px solid #000;border-radius:0;font:200 14px -apple-system,sans-serif;background:#fff;color:#000}
 #q #y{background:#000;color:#fff}
 #d{position:fixed;margin:0;left:auto}
 #d::backdrop{background:transparent}
@@ -32,7 +32,8 @@ dialog{box-sizing:border-box;width:min(48vw,204px);padding:6px 0;border:1px soli
 #ph{width:min(86vw,340px);padding:12px;text-align:center}
 #gd{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
 #gd canvas{width:100%;aspect-ratio:1}
-#ph button{width:auto;height:auto;margin:0 8px;padding:4px 10px;border:1px solid #000;background:#fff;font:200 14px -apple-system,sans-serif;color:#000}
+#ph button{width:72px;height:auto;margin:0 8px;padding:4px 0;border:1px solid #000;background:#fff;font:200 14px -apple-system,sans-serif;color:#000}
+#ph #ok{background:#000;color:#fff}
 </style></head><body>
 <main><canvas id="c" width="720" height="1404"></canvas><div id="h"><span id="s"></span></div><canvas id="nx" width="400" height="400"></canvas>
 <nav>
@@ -41,7 +42,7 @@ dialog{box-sizing:border-box;width:min(48vw,204px);padding:6px 0;border:1px soli
 </nav></main>
 
 <dialog id="q"><p>Rewind?</p><form method="dialog"><button value="no">NO</button><button id="y" value="yes">YES</button></form></dialog>
-<dialog id="ph"><div id="gd"></div><button id="cl">清除</button><button id="ok">完成</button><input id="f" type="file" accept="image/*" multiple hidden></dialog>
+<dialog id="ph"><div id="gd"></div><button id="cl">CLEAR</button><button id="ok">DONE</button><input id="f" type="file" accept="image/*" multiple hidden></dialog>
 <dialog id="d"><ol id="l"></ol></dialog>
 <script>
 const F=[['🍒',30,'#e5486b'],['🍓',40,'#ff7b7b'],['🍇',52,'#a77be0'],['🍊',64,'#ffb03a'],['🍎',80,'#f25c4d'],['🍐',96,'#d9e36b'],['🍑',114,'#ffb3a7'],['🍍',134,'#ffe14d'],['🍈',158,'#b7e48a'],['🍉',190,'#4fbf67']];
