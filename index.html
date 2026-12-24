@@ -93,7 +93,7 @@ function draw(){
  g.strokeStyle='#000';g.lineWidth=2;g.strokeRect(1,TOP-180,W-2,H-TOP+179);g.fillStyle='#555';for(let i=42;i<W-40;i+=24)g.fillRect(i,TOP+1,10,2);g.beginPath();g.moveTo(6,TOP-9.2);g.lineTo(23.6,TOP+2);g.lineTo(6,TOP+13.2);g.moveTo(W-6,TOP-9.2);g.lineTo(W-23.6,TOP+2);g.lineTo(W-6,TOP+13.2);g.fill();
  if(!over&&wait<=0&&!busy()){const r=F[next][1];fruit(next,clampX(x,r),130)}
  for(const o of b)fruit(o.t,o.x,o.y,o.r);
- if(fx>0){const k=1-fx/36,X=clampX(x,F[next][1]),in0=F[next][1]+8+k*16;g.save();g.globalAlpha=Math.min(1,(1-k)*1.8);g.strokeStyle='#333';g.lineWidth=4;g.lineCap='round';g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,cs=Math.cos(a),sn=Math.sin(a);g.moveTo(X+cs*in0,130+sn*in0);g.lineTo(X+cs*(in0+20),130+sn*(in0+20))}g.stroke();g.restore()}
+ if(fx>0){const k=1-fx/36,X=clampX(x,F[next][1]),in0=F[next][1]+8+k*16;g.save();const len=2+26*Math.sin(Math.PI*k);g.strokeStyle='#5c5c5c';g.lineWidth=2.8;g.lineCap='round';g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,cs=Math.cos(a),sn=Math.sin(a);g.moveTo(X+cs*in0,130+sn*in0);g.lineTo(X+cs*(in0+len),130+sn*(in0+len))}g.stroke();g.restore()}
  if(over){g.fillStyle='#000b';g.fillRect(0,-OFF,W,H+OFF);g.fillStyle='#fff';g.font='56px sans-serif';g.textAlign='center';g.fillText('遊戲結束 '+score+' 分',360,500);g.fillText('點一下再玩',360,600)}
 }
 let last=0,acc=0;
