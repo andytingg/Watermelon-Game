@@ -47,20 +47,21 @@ let b,score,next,x=360,over,wait,saved,hist=[];
 try{hist=JSON.parse(localStorage.getItem('hist'))||[];const o=+localStorage.getItem('best');if(!hist.length&&o)hist=[o]}catch(e){}
 function save(){if(saved||!score)return;saved=true;hist=[...hist,score].sort((a,b)=>b-a).slice(0,10);try{localStorage.setItem('hist',JSON.stringify(hist))}catch(e){}}
 const pick=()=>Math.random()*4|0;
-let rec=[],every=1,tick=0,rew=-1,cool=0;
+let fx=0,rec=[],every=1,tick=0,rew=-1,cool=0;
 const busy=()=>rew>=0||cool>0;
 function record(){if(++tick%every)return;const last=rec[rec.length-1];if(last&&last.b.length===b.length&&b.every((o,i)=>Math.hypot(o.x-last.b[i][1],o.y-last.b[i][2])<2))return;rec.push({s:score,b:b.map(o=>[o.t,o.x,o.y,o.r])});if(rec.length>300){rec=rec.filter((_,i)=>i%2===0);every*=2}}
-function reset(){rec=[];every=1;tick=0;rew=-1;cool=0;x=360;b=[];score=0;saved=false;over=false;wait=0;next=pick();hud()}
+function reset(){fx=36;rec=[];every=1;tick=0;rew=-1;cool=0;x=360;b=[];score=0;saved=false;over=false;wait=0;next=pick();hud()}
 function hud(){s.textContent=score;const m=nx.getContext('2d'),[e,,col]=F[next];m.clearRect(0,0,400,400);m.fillStyle=col;m.beginPath();m.arc(200,200,200,0,7);m.fill();m.textAlign='center';m.textBaseline='middle';m.fillStyle='#000';m.font='250px sans-serif';m.fillText(e,200,215);m.fillStyle='#fff';m.strokeStyle='#0008';m.lineWidth=8;m.font='300 125px sans-serif';m.strokeText('NEXT',200,205);m.fillText('NEXT',200,205)}
 function add(t,X,Y){b.push({t,x:X,y:Y,px:X,py:Y,r:F[t][1],age:0,high:0})}
 const aim=e=>{const q=c.getBoundingClientRect();x=(e.clientX-q.left-5)*W/(q.width-10)};
 c.onpointerdown=c.onpointermove=aim;
-c.onpointerup=e=>{if(d.open||q.open||busy())return;aim(e);if(over){reset();return}if(wait>0)return;const r=F[next][1];add(next,clampX(x+Math.random()-.5,r),130);next=pick();wait=30;hud()};
+c.onpointerup=e=>{if(d.open||q.open||busy())return;aim(e);if(over){reset();return}if(wait>0)return;const r=F[next][1];fx=0;add(next,clampX(x+Math.random()-.5,r),130);next=pick();wait=30;hud()};
 r.onclick=()=>{if(busy())return;q.returnValue='';q.showModal()};
 d.onclick=e=>{const k=d.getBoundingClientRect();if(e.clientX<k.left||e.clientX>k.right||e.clientY<k.top||e.clientY>k.bottom)d.close()};
 q.onclose=()=>{if(q.returnValue!=='yes')return;if(!rec.length){reset();return}over=false;rew=rec.length-1};
 t.onclick=()=>{l.innerHTML=hist.slice(0,10).map((v,i)=>'<li><b>'+(i+1)+'</b><span>'+v+'</span></li>').join('')||'<li><b>–</b><span>0</span></li>';d.showModal();const k=t.getBoundingClientRect();d.style.top=k.top+'px';d.style.right=(innerWidth-k.left+4)+'px';l.scrollTop=0};
 function step(){
+ if(fx>0&&!d.open&&!q.open)fx--;
  if(d.open||q.open)return;
  if(rew>=0){const f=rec[rew--];score=f.s;b=f.b.map(([t,x,y,r])=>({t,x,y,r}));if(rew<0){b=[];score=0;cool=60}hud();return}
  if(cool>0){if(!--cool)reset();return}
@@ -92,10 +93,11 @@ function draw(){
  g.strokeStyle='#000';g.lineWidth=2;g.strokeRect(1,TOP-180,W-2,H-TOP+179);g.fillStyle='#555';for(let i=42;i<W-40;i+=24)g.fillRect(i,TOP+1,10,2);g.beginPath();g.moveTo(6,TOP-9.2);g.lineTo(23.6,TOP+2);g.lineTo(6,TOP+13.2);g.moveTo(W-6,TOP-9.2);g.lineTo(W-23.6,TOP+2);g.lineTo(W-6,TOP+13.2);g.fill();
  if(!over&&wait<=0&&!busy()){const r=F[next][1];fruit(next,clampX(x,r),130)}
  for(const o of b)fruit(o.t,o.x,o.y,o.r);
+ if(fx>0){const k=1-fx/36,X=clampX(x,F[next][1]),in0=F[next][1]+8+k*16;g.save();g.globalAlpha=Math.min(1,(1-k)*1.8);g.strokeStyle='#333';g.lineWidth=4;g.lineCap='round';g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,cs=Math.cos(a),sn=Math.sin(a);g.moveTo(X+cs*in0,130+sn*in0);g.lineTo(X+cs*(in0+20),130+sn*(in0+20))}g.stroke();g.restore()}
  if(over){g.fillStyle='#000b';g.fillRect(0,-OFF,W,H+OFF);g.fillStyle='#fff';g.font='56px sans-serif';g.textAlign='center';g.fillText('遊戲結束 '+score+' 分',360,500);g.fillText('點一下再玩',360,600)}
 }
 let last=0,acc=0;
 function loop(t){acc+=Math.min(t-last,100);last=t;while(acc>16.6){step();acc-=16.6}draw();requestAnimationFrame(loop)}
-reset();requestAnimationFrame(loop);
+reset();fx=0;requestAnimationFrame(loop);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
