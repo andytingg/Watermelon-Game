@@ -18,15 +18,17 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 #nx{position:absolute;width:37px;height:37px;left:calc(50% - 18.5px);top:calc(4.5% + 3.5px)}
 dialog{box-sizing:border-box;width:min(48vw,204px);padding:6px 0;border:1px solid #000;border-radius:0;background:#ececec;color:#000}
 #q{text-align:center;font-weight:200}
-#q[open]{display:flex;flex-direction:column;justify-content:center;height:111px}
-#q p{font-size:19px;margin:6px 0 10px}
-#q button{width:auto;height:auto;margin:0 6px 4px;padding:3px 8px;border:1px solid #000;border-radius:0;font:200 14px -apple-system,sans-serif;background:#fff;color:#000}
+#q[open]{display:flex;flex-direction:column;justify-content:center;height:144px}
+#q p{font-size:19px;margin:6px 0 30px}
+#q button{width:auto;height:auto;margin:0 7.8px 4px;padding:3px 8px;border:1px solid #000;border-radius:0;font:200 14px -apple-system,sans-serif;background:#fff;color:#000}
 #q #y{background:#000;color:#fff}
 #d{position:fixed;margin:0;left:auto}
 #d::backdrop{background:transparent}
 #l{list-style:none;margin:0;padding:0 6px;max-height:174px;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;font-size:12px;font-weight:200}
 #l li{display:flex;align-items:center;justify-content:space-between;height:28px;margin:3px 0;padding:0 8px 0 3px;border:1px solid #000;border-radius:15px}
 #l b{width:20px;height:20px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center;font-weight:400}
+*{-webkit-tap-highlight-color:transparent}
+*:focus{outline:none}
 </style></head><body>
 <main><canvas id="c" width="720" height="1404"></canvas><div id="h"><span id="s"></span></div><canvas id="nx" width="400" height="400"></canvas>
 <nav>
@@ -60,7 +62,7 @@ q.onclose=()=>{if(q.returnValue!=='yes')return;if(!rec.length){reset();return}ov
 t.onclick=()=>{l.innerHTML=hist.slice(0,10).map((v,i)=>'<li><b>'+(i+1)+'</b><span>'+v+'</span></li>').join('')||'<li><b>–</b><span>0</span></li>';d.showModal();const k=t.getBoundingClientRect();d.style.top=k.top+'px';d.style.right=(innerWidth-k.left+4)+'px';l.scrollTop=0};
 function step(){
  if(d.open||q.open)return;
- if(rew>=0){const f=rec[rew--];score=f.s;b=f.b.map(([t,x,y,r])=>({t,x,y,r}));if(rew<0){b=[];score=0;cool=120}hud();return}
+ if(rew>=0){const f=rec[rew--];score=f.s;b=f.b.map(([t,x,y,r])=>({t,x,y,r}));if(rew<0){b=[];score=0;cool=60}hud();return}
  if(cool>0){if(!--cool)reset();return}
  if(over)return;wait--;
  for(const o of b){const vx=Math.max(-4,Math.min(4,(o.x-o.px)*.99)),vy=Math.max(-Math.sqrt(.06*o.r),(o.y-o.py)*.99);o.px=o.x;o.py=o.y;o.x+=vx;o.y+=vy+.6;o.age++}
