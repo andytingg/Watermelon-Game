@@ -8,7 +8,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#ebebeb;color:#000;font-family:-apple-system,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-sizing:border-box}
 main{position:relative;width:calc(min(94vw,(100dvh - 30px)*720/1404)*.95)}
-canvas{display:block;filter:grayscale(1)}
+canvas{display:block}
 #c{width:100%;box-sizing:content-box;padding:0 5px 5px;margin:0 -5px;aspect-ratio:720/1404;background:linear-gradient(#c4c4c4,#e6e6e6 40%)}
 #h{position:absolute;left:6%;top:4.5%;height:44px;display:flex;align-items:center;gap:12px}
 #s{font-size:17px;font-weight:200}
@@ -29,6 +29,10 @@ dialog{box-sizing:border-box;width:min(48vw,204px);padding:6px 0;border:1px soli
 #l b{width:20px;height:20px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center;font-weight:400}
 *{-webkit-tap-highlight-color:transparent}
 *:focus{outline:none}
+#ph{width:min(86vw,340px);padding:12px;text-align:center}
+#gd{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+#gd canvas{width:100%;aspect-ratio:1}
+#ph button{width:auto;height:auto;margin:0 8px;padding:4px 10px;border:1px solid #000;background:#fff;font:200 14px -apple-system,sans-serif;color:#000}
 </style></head><body>
 <main><canvas id="c" width="720" height="1404"></canvas><div id="h"><span id="s"></span></div><canvas id="nx" width="400" height="400"></canvas>
 <nav>
@@ -37,6 +41,7 @@ dialog{box-sizing:border-box;width:min(48vw,204px);padding:6px 0;border:1px soli
 </nav></main>
 
 <dialog id="q"><p>Rewind?</p><form method="dialog"><button value="no">NO</button><button id="y" value="yes">YES</button></form></dialog>
+<dialog id="ph"><div id="gd"></div><button id="cl">清除</button><button id="ok">完成</button><input id="f" type="file" accept="image/*" multiple hidden></dialog>
 <dialog id="d"><ol id="l"></ol></dialog>
 <script>
 const F=[['🍒',30,'#e5486b'],['🍓',40,'#ff7b7b'],['🍇',52,'#a77be0'],['🍊',64,'#ffb03a'],['🍎',80,'#f25c4d'],['🍐',96,'#d9e36b'],['🍑',114,'#ffb3a7'],['🍍',134,'#ffe14d'],['🍈',158,'#b7e48a'],['🍉',190,'#4fbf67']];
@@ -51,18 +56,29 @@ let fx=0,rec=[],every=1,tick=0,rew=-1,cool=0;
 const busy=()=>rew>=0||cool>0;
 function record(){if(++tick%every)return;const last=rec[rec.length-1];if(last&&last.b.length===b.length&&b.every((o,i)=>Math.hypot(o.x-last.b[i][1],o.y-last.b[i][2])<2))return;rec.push({s:score,b:b.map(o=>[o.t,o.x,o.y,o.r])});if(rec.length>300){rec=rec.filter((_,i)=>i%2===0);every*=2}}
 function reset(){fx=36;rec=[];every=1;tick=0;rew=-1;cool=0;x=360;b=[];score=0;saved=false;over=false;wait=0;next=pick();hud()}
-function hud(){s.textContent=score;const m=nx.getContext('2d'),[e,,col]=F[next];m.clearRect(0,0,400,400);m.fillStyle=col;m.beginPath();m.arc(200,200,200,0,7);m.fill();m.textAlign='center';m.textBaseline='middle';m.fillStyle='#000';m.font='250px sans-serif';m.fillText(e,200,215);m.fillStyle='#fff';m.strokeStyle='#0008';m.lineWidth=8;m.font='300 125px sans-serif';m.strokeText('NEXT',200,205);m.fillText('NEXT',200,205)}
+const img=F.map(()=>{const k=document.createElement('canvas');k.width=k.height=400;return k});
+let pics=[];try{pics=JSON.parse(localStorage.getItem('pics'))||[]}catch(e){}
+function base(t){const m=img[t].getContext('2d'),[e,,col]=F[t];m.clearRect(0,0,400,400);m.save();m.beginPath();m.arc(200,200,200,0,7);m.clip();m.fillStyle=col;m.fillRect(0,0,400,400);m.textAlign='center';m.textBaseline='middle';m.fillStyle='#000';m.font='250px sans-serif';m.fillText(e,200,215);const q=m.getImageData(0,0,400,400),v=q.data;for(let i=0;i<v.length;i+=4)v[i]=v[i+1]=v[i+2]=v[i]*.3+v[i+1]*.59+v[i+2]*.11;m.putImageData(q,0,0);m.restore()}
+function crop(m,im){const n=Math.min(im.width,im.height);m.clearRect(0,0,400,400);m.save();m.beginPath();m.arc(200,200,200,0,7);m.clip();m.drawImage(im,(im.width-n)/2,(im.height-n)/2,n,n,0,0,400,400);m.restore()}
+function sprite(t){base(t);if(!pics[t])return;const im=new Image();im.onload=()=>{crop(img[t].getContext('2d'),im);hud();grid()};im.src=pics[t]}
+function grid(){if(!ph.open)return;gd.innerHTML='';img.forEach((k,i)=>{const v=document.createElement('canvas');v.width=v.height=400;v.getContext('2d').drawImage(k,0,0);v.onclick=()=>{slot=i;f.value='';f.click()};gd.appendChild(v)})}
+let slot=0,tap=0;
+nx.onpointerup=()=>{const n=Date.now();if(n-tap<400&&!busy()){ph.showModal();grid()}tap=n};
+ok.onclick=()=>ph.close();
+cl.onclick=()=>{pics=[];try{localStorage.removeItem('pics')}catch(e){}F.forEach((_,i)=>base(i));hud();grid()};
+f.onchange=()=>{[...f.files].slice(0,10-slot).forEach((file,i)=>{const t=slot+i,u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=document.createElement('canvas');k.width=k.height=400;const m=k.getContext('2d');crop(m,im);const j=document.createElement('canvas');j.width=j.height=300;j.getContext('2d').drawImage(k,0,0,300,300);pics[t]=j.toDataURL('image/jpeg',.85);try{localStorage.setItem('pics',JSON.stringify(pics))}catch(e){}URL.revokeObjectURL(u);sprite(t)};im.src=u})};
+function hud(){s.textContent=score;const m=nx.getContext('2d');m.clearRect(0,0,400,400);m.drawImage(img[next],0,0);m.textAlign='center';m.textBaseline='middle';m.fillStyle='#fff';m.strokeStyle='#0008';m.lineWidth=8;m.font='300 125px sans-serif';m.strokeText('NEXT',200,205);m.fillText('NEXT',200,205)}
 function add(t,X,Y){b.push({t,x:X,y:Y,px:X,py:Y,r:F[t][1],age:0,high:0})}
 const aim=e=>{const q=c.getBoundingClientRect();x=(e.clientX-q.left-5)*W/(q.width-10)};
 c.onpointerdown=c.onpointermove=aim;
-c.onpointerup=e=>{if(d.open||q.open||busy())return;aim(e);if(over){reset();return}if(wait>0)return;const r=F[next][1];fx=0;add(next,clampX(x+Math.random()-.5,r),130);next=pick();wait=30;hud()};
+c.onpointerup=e=>{if(d.open||q.open||ph.open||busy())return;aim(e);if(over){reset();return}if(wait>0)return;const r=F[next][1];fx=0;add(next,clampX(x+Math.random()-.5,r),130);next=pick();wait=30;hud()};
 r.onclick=()=>{if(busy())return;q.returnValue='';q.showModal()};
 d.onclick=e=>{const k=d.getBoundingClientRect();if(e.clientX<k.left||e.clientX>k.right||e.clientY<k.top||e.clientY>k.bottom)d.close()};
 q.onclose=()=>{if(q.returnValue!=='yes')return;if(!rec.length){reset();return}over=false;rew=rec.length-1};
 t.onclick=()=>{l.innerHTML=hist.slice(0,10).map((v,i)=>'<li><b>'+(i+1)+'</b><span>'+v+'</span></li>').join('')||'<li><b>–</b><span>0</span></li>';d.showModal();const k=t.getBoundingClientRect();d.style.top=k.top+'px';d.style.right=(innerWidth-k.left+4)+'px';l.scrollTop=0};
 function step(){
  if(fx>0&&!d.open&&!q.open)fx--;
- if(d.open||q.open)return;
+ if(d.open||q.open||ph.open)return;
  if(rew>=0){const f=rec[rew--];score=f.s;b=f.b.map(([t,x,y,r])=>({t,x,y,r}));if(rew<0){b=[];score=0;cool=60}hud();return}
  if(cool>0){if(!--cool)reset();return}
  if(over)return;wait--;
@@ -87,7 +103,7 @@ function step(){
  record();
  hud();
 }
-function fruit(t,X,Y,r=F[t][1]){const[e,,col]=F[t];g.fillStyle=col;g.beginPath();g.arc(X,Y,r,0,7);g.fill();g.fillStyle='#000';g.font=r*1.3+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(e,X,Y+r*.07)}
+function fruit(t,X,Y,r=F[t][1]){g.drawImage(img[t],X-r,Y-r,r*2,r*2)}
 function draw(){
  g.setTransform(1,0,0,1,0,OFF);g.clearRect(0,-OFF,W,H+OFF);
  g.strokeStyle='#000';g.lineWidth=2;g.strokeRect(1,TOP-180,W-2,H-TOP+179);g.fillStyle='#555';for(let i=42;i<W-40;i+=24)g.fillRect(i,TOP+1,10,2);g.beginPath();g.moveTo(6,TOP-9.2);g.lineTo(23.6,TOP+2);g.lineTo(6,TOP+13.2);g.moveTo(W-6,TOP-9.2);g.lineTo(W-23.6,TOP+2);g.lineTo(W-6,TOP+13.2);g.fill();
@@ -98,6 +114,6 @@ function draw(){
 }
 let last=0,acc=0;
 function loop(t){acc+=Math.min(t-last,100);last=t;while(acc>16.6){step();acc-=16.6}draw();requestAnimationFrame(loop)}
-reset();fx=0;requestAnimationFrame(loop);
+F.forEach((_,i)=>sprite(i));reset();fx=0;requestAnimationFrame(loop);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
