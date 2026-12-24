@@ -2,13 +2,14 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>果果合體</title>
+<meta name="apple-mobile-web-app-title" content="Watermelon Game">
+<title>Watermelon Game</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#ebebeb;color:#000;font-family:-apple-system,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-sizing:border-box}
-main{position:relative;width:min(94vw,48vh)}
+main{position:relative;width:min(94vw,calc((100dvh - 13vh - 50px)*720/1404))}
 canvas{display:block;filter:grayscale(1)}
-#c{width:100%;aspect-ratio:2/3;background:linear-gradient(#c4c4c4,#e6e6e6 25%)}
+#c{width:100%;aspect-ratio:720/1404;background:linear-gradient(#c4c4c4,#e6e6e6 40%)}
 #s{position:absolute;left:6%;top:4%;font-size:28px}
 nav{position:absolute;right:4%;top:3%;display:flex;gap:6px}
 button{width:44px;height:44px;border:0;background:none;padding:8px;color:#000}
@@ -17,7 +18,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 dialog{border:0;border-radius:14px;width:60vw;max-width:280px;text-align:center}
 ol{font-size:20px;text-align:left}
 </style></head><body>
-<main><canvas id="c" width="720" height="1080"></canvas><span id="s"></span>
+<main><canvas id="c" width="720" height="1404"></canvas><span id="s"></span>
 <nav>
 <button id="r" aria-label="重新開始"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg></button>
 <button id="t" aria-label="歷史成績"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v5M8 20h8"/></svg></button>
@@ -26,7 +27,9 @@ ol{font-size:20px;text-align:left}
 <dialog id="d"><h2>🏆</h2><ol id="l"></ol><form method="dialog"><button aria-label="關閉">✕</button></form></dialog>
 <script>
 const F=[['🍒',30,'#e5486b'],['🍓',40,'#ff7b7b'],['🍇',52,'#a77be0'],['🍊',64,'#ffb03a'],['🍎',80,'#f25c4d'],['🍐',96,'#d9e36b'],['🍑',114,'#ffb3a7'],['🍍',134,'#ffe14d'],['🍈',158,'#b7e48a'],['🍉',190,'#4fbf67']];
-const c=document.getElementById('c'),g=c.getContext('2d'),W=720,H=1080,TOP=200;
+const c=document.getElementById('c'),g=c.getContext('2d'),W=720,H=1080,TOP=200,OFF=324;
+const gap=()=>2+5*W/c.clientWidth;
+const clampX=(v,r)=>Math.min(W-r-gap(),Math.max(r+gap(),v));
 let b,score,next,x=360,over,wait,saved,hist=[];
 try{hist=JSON.parse(localStorage.getItem('hist'))||[];const o=+localStorage.getItem('best');if(!hist.length&&o)hist=[o]}catch(e){}
 function save(){if(saved||!score)return;saved=true;hist=[...hist,score].sort((a,b)=>b-a).slice(0,10);try{localStorage.setItem('hist',JSON.stringify(hist))}catch(e){}}
@@ -36,10 +39,9 @@ function hud(){s.textContent=score;const m=nx.getContext('2d'),[e,,col]=F[next];
 function add(t,X,Y){b.push({t,x:X,y:Y,px:X,py:Y,r:F[t][1],age:0,high:0})}
 const aim=e=>{const q=c.getBoundingClientRect();x=(e.clientX-q.left)*W/q.width};
 c.onpointerdown=c.onpointermove=aim;
-c.onpointerup=e=>{if(d.open)return;aim(e);if(over){reset();return}if(wait>0)return;const r=F[next][1];add(next,Math.min(W-r,Math.max(r,x))+Math.random()-.5,130);next=pick();wait=30;hud()};
-r.onclick=()=>{save();reset()};
-t.onclick=()=>{const a=[...hist];if(score&&!saved)a.push(score);l.innerHTML=a.sort((a,b)=>b-a).slice(0,10).map(v=>'<li>'+v+'</li>').join('')||'—';d.showModal()};
-addEventListener('pagehide',save);
+c.onpointerup=e=>{if(d.open)return;aim(e);if(over){reset();return}if(wait>0)return;const r=F[next][1];add(next,clampX(x+Math.random()-.5,r),130);next=pick();wait=30;hud()};
+r.onclick=reset;
+t.onclick=()=>{l.innerHTML=hist.map(v=>'<li>'+v+'</li>').join('')||'—';d.showModal()};
 function step(){
  if(over||d.open)return;wait--;
  for(const o of b){const vx=(o.x-o.px)*.99,vy=(o.y-o.py)*.99;o.px=o.x;o.py=o.y;o.x+=vx;o.y+=vy+.6;o.age++}
@@ -54,8 +56,8 @@ function step(){
    p.x-=dx*u*mq;p.y-=dy*u*mq;q.x+=dx*u*mp;q.y+=dy*u*mp;
   }
   for(const o of b){
-   if(o.x<o.r)o.x=o.r;if(o.x>W-o.r)o.x=W-o.r;
-   if(o.y>H-o.r){o.y=H-o.r;o.px+=(o.x-o.px)*.05}
+   o.x=clampX(o.x,o.r);
+   const floor=H-o.r-gap();if(o.y>floor){o.y=floor;o.px+=(o.x-o.px)*.05}
   }
   b=b.filter(o=>!o.dead);
  }
@@ -64,11 +66,11 @@ function step(){
 }
 function fruit(t,X,Y){const[e,r,col]=F[t];g.fillStyle=col;g.beginPath();g.arc(X,Y,r,0,7);g.fill();g.fillStyle='#000';g.font=r*1.3+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(e,X,Y+r*.07)}
 function draw(){
- g.clearRect(0,0,W,H);
- g.strokeStyle='#000';g.lineWidth=4;g.strokeRect(2,TOP-130,W-4,H-TOP+128);g.fillStyle='#555';for(let i=42;i<W-40;i+=24)g.fillRect(i,TOP,10,5);g.beginPath();g.moveTo(6,TOP-12);g.lineTo(28,TOP+2);g.lineTo(6,TOP+16);g.moveTo(W-6,TOP-12);g.lineTo(W-28,TOP+2);g.lineTo(W-6,TOP+16);g.fill();
- if(!over&&wait<=0){const r=F[next][1];fruit(next,Math.min(W-r,Math.max(r,x)),130)}
+ g.setTransform(1,0,0,1,0,OFF);g.clearRect(0,-OFF,W,H+OFF);
+ g.strokeStyle='#000';g.lineWidth=2;g.strokeRect(1,TOP-130,W-2,H-TOP+129);g.fillStyle='#555';for(let i=42;i<W-40;i+=24)g.fillRect(i,TOP,10,5);g.beginPath();g.moveTo(6,TOP-12);g.lineTo(28,TOP+2);g.lineTo(6,TOP+16);g.moveTo(W-6,TOP-12);g.lineTo(W-28,TOP+2);g.lineTo(W-6,TOP+16);g.fill();
+ if(!over&&wait<=0){const r=F[next][1];fruit(next,clampX(x,r),130)}
  for(const o of b)fruit(o.t,o.x,o.y);
- if(over){g.fillStyle='#000b';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='56px sans-serif';g.textAlign='center';g.fillText('遊戲結束 '+score+' 分',360,500);g.fillText('點一下再玩',360,600)}
+ if(over){g.fillStyle='#000b';g.fillRect(0,-OFF,W,H+OFF);g.fillStyle='#fff';g.font='56px sans-serif';g.textAlign='center';g.fillText('遊戲結束 '+score+' 分',360,500);g.fillText('點一下再玩',360,600)}
 }
 let last=0,acc=0;
 function loop(t){acc+=Math.min(t-last,100);last=t;while(acc>16.6){step();acc-=16.6}draw();requestAnimationFrame(loop)}
