@@ -50,7 +50,7 @@ const pick=()=>Math.random()*4|0;
 let fx=0,rec=[],every=1,tick=0,rew=-1,cool=0;
 const busy=()=>rew>=0||cool>0;
 function record(){if(++tick%every)return;const last=rec[rec.length-1];if(last&&last.b.length===b.length&&b.every((o,i)=>Math.hypot(o.x-last.b[i][1],o.y-last.b[i][2])<2))return;rec.push({s:score,b:b.map(o=>[o.t,o.x,o.y,o.r])});if(rec.length>300){rec=rec.filter((_,i)=>i%2===0);every*=2}}
-function reset(){fx=24;rec=[];every=1;tick=0;rew=-1;cool=0;x=360;b=[];score=0;saved=false;over=false;wait=0;next=pick();hud()}
+function reset(){fx=36;rec=[];every=1;tick=0;rew=-1;cool=0;x=360;b=[];score=0;saved=false;over=false;wait=0;next=pick();hud()}
 function hud(){s.textContent=score;const m=nx.getContext('2d'),[e,,col]=F[next];m.clearRect(0,0,400,400);m.fillStyle=col;m.beginPath();m.arc(200,200,200,0,7);m.fill();m.textAlign='center';m.textBaseline='middle';m.fillStyle='#000';m.font='250px sans-serif';m.fillText(e,200,215);m.fillStyle='#fff';m.strokeStyle='#0008';m.lineWidth=8;m.font='300 125px sans-serif';m.strokeText('NEXT',200,205);m.fillText('NEXT',200,205)}
 function add(t,X,Y){b.push({t,x:X,y:Y,px:X,py:Y,r:F[t][1],age:0,high:0})}
 const aim=e=>{const q=c.getBoundingClientRect();x=(e.clientX-q.left-5)*W/(q.width-10)};
@@ -93,7 +93,7 @@ function draw(){
  g.strokeStyle='#000';g.lineWidth=2;g.strokeRect(1,TOP-180,W-2,H-TOP+179);g.fillStyle='#555';for(let i=42;i<W-40;i+=24)g.fillRect(i,TOP+1,10,2);g.beginPath();g.moveTo(6,TOP-9.2);g.lineTo(23.6,TOP+2);g.lineTo(6,TOP+13.2);g.moveTo(W-6,TOP-9.2);g.lineTo(W-23.6,TOP+2);g.lineTo(W-6,TOP+13.2);g.fill();
  if(!over&&wait<=0&&!busy()){const r=F[next][1];fruit(next,clampX(x,r),130)}
  for(const o of b)fruit(o.t,o.x,o.y,o.r);
- if(fx>0){const k=1-fx/24,X=clampX(x,F[next][1]),in0=F[next][1]+8+k*16;g.save();const len=2+26*k;g.strokeStyle='#5c5c5c';g.lineWidth=2.8;g.lineCap='round';g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,cs=Math.cos(a),sn=Math.sin(a);g.moveTo(X+cs*in0,130+sn*in0);g.lineTo(X+cs*(in0+len),130+sn*(in0+len))}g.stroke();g.restore()}
+ if(fx>0){const k=1-fx/36,X=clampX(x,F[next][1]),in0=F[next][1]+8+k*16;g.save();const len=2+26*k;g.globalAlpha=Math.min(1,(1-k)/.6);g.strokeStyle='#5c5c5c';g.lineWidth=2.8;g.lineCap='round';g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,cs=Math.cos(a),sn=Math.sin(a);g.moveTo(X+cs*in0,130+sn*in0);g.lineTo(X+cs*(in0+len),130+sn*(in0+len))}g.stroke();g.restore()}
  if(over){g.fillStyle='#000b';g.fillRect(0,-OFF,W,H+OFF);g.fillStyle='#fff';g.font='56px sans-serif';g.textAlign='center';g.fillText('遊戲結束 '+score+' 分',360,500);g.fillText('點一下再玩',360,600)}
 }
 let last=0,acc=0;
